@@ -1,83 +1,48 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Café orders in SQL</title>
-<meta name="description" content="Ten questions about a café’s orders, answered in SQL you can edit and run in the browser.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#1b1a14);--ink:light-dark(#1a1710,#fbf4dc);--soft:light-dark(#574a1c,#c3b88f);--paper:light-dark(#fff,#28261d);--pi:light-dark(#1a1710,#fbf4dc);--ps:light-dark(#605a4b,#b9b196);--line:light-dark(#ddd8ca,#45412f);--hot:light-dark(#cf2e1c,#ff8a70);--on:light-dark(#fff,#1b1a14)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-.w{max-width:1200px;margin:auto;padding:clamp(24px,4vw,48px) max(16px,4vw)}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 12px;max-width:20ch;text-wrap:balance}h2{font-size:24px;line-height:1.2;margin:0 0 6px;text-wrap:balance}p{margin:0 0 12px;max-width:66ch}
-button{font:inherit;font-weight:600;line-height:1.25;min-height:44px;cursor:pointer;color:inherit;border-radius:6px}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
-<div class="w">
-<h1>Hamburgers sell the most. Korean Beef Bowls earn the most.</h1>
-<p>Three months of orders at the Taste of the World Café: 5,370 orders and $159,218 in sales. Pick a question, read the SQL, change it and run it.</p>
-<p><button id="how">Show me how</button></p>
-<style>
-.g{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start;margin-top:24px}
-#qs{display:grid;gap:4px}#qs button{text-align:left;border:0;background:none;padding:10px 12px}#qs button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}#qs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.t{background:var(--paper);color:var(--pi);padding:24px clamp(16px,3vw,32px) 30px;--n:12px;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),98% 100%,96% calc(100% - 8px),94% 100%,92% calc(100% - 8px),90% 100%,88% calc(100% - 8px),86% 100%,84% calc(100% - 8px),82% 100%,80% calc(100% - 8px),78% 100%,76% calc(100% - 8px),74% 100%,72% calc(100% - 8px),70% 100%,68% calc(100% - 8px),66% 100%,64% calc(100% - 8px),62% 100%,60% calc(100% - 8px),58% 100%,56% calc(100% - 8px),54% 100%,52% calc(100% - 8px),50% 100%,48% calc(100% - 8px),46% 100%,44% calc(100% - 8px),42% 100%,40% calc(100% - 8px),38% 100%,36% calc(100% - 8px),34% 100%,32% calc(100% - 8px),30% 100%,28% calc(100% - 8px),26% 100%,24% calc(100% - 8px),22% 100%,20% calc(100% - 8px),18% 100%,16% calc(100% - 8px),14% 100%,12% calc(100% - 8px),10% 100%,8% calc(100% - 8px),6% 100%,4% calc(100% - 8px),2% 100%,0 calc(100% - 8px))}
-.t .so{color:var(--ps)}textarea{width:100%;min-height:230px;font:16px/1.5 "JetBrains Mono",Consolas,monospace;font-size:14px;color:var(--pi);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px;resize:vertical;white-space:pre;overflow:auto}
-.a{display:flex;gap:8px;margin:10px 0 18px;flex-wrap:wrap}.a button{padding:0 18px;border:1px solid var(--pi);background:none}.a .go{background:var(--hot);border-color:var(--hot);color:var(--on)}
-.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600;color:var(--ps)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-td.b{width:30%;min-width:110px}td.b i{display:block;height:14px;background:var(--hot);border-radius:0 4px 4px 0}
-#how{border:2px solid var(--ink);background:none;padding:0 18px}#msg{color:var(--hot);font-weight:600}
-@media(max-width:800px){.g{grid-template-columns:minmax(0,1fr)}#qs{display:flex;overflow-x:auto;padding-bottom:8px}#qs button{flex:0 0 200px;border:1px solid var(--ink)}}
-</style>
-<div class="g"><div id="qs" role="group" aria-label="Questions"></div>
-<div class="t"><h2 id="h">Loading the orders…</h2><p id="say" class="so"></p>
-<label for="sql" class="so" id="lab">SQL</label><textarea id="sql" spellcheck="false" autocapitalize="off"></textarea>
-<div class="a"><button class="go" id="run">Run it</button><button id="undo">Put my query back</button></div>
-<div id="msg" role="alert"></div><div class="sc" id="out"></div></div></div>
-<p style="margin-top:28px;color:var(--soft)">The café is fictional. The tables are Maven Analytics’ Restaurant Orders practice data: 12,234 order lines and 32 dishes, January to March 2023. 137 lines (1.1%) have no dish recorded, so sales totals leave them out.</p>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i);
-// What each answer means, in the same order as queries.sql, and which column to draw as bars
-const SAY=[
-['5,343 of the 5,370 orders have at least one priced dish. They average $29.80.',-1],
-['Only 1.1% of lines are missing a dish. That’s small enough to leave out, but worth telling the owner.',-1],
-['The hamburger is first in sales and fifth in money. At $12.95, it earns less than dishes people order less often.',3],
-['Chicken Tacos are last by a wide margin: 123 sold, about 40% fewer than the next dish.',4],
-['Italian earns the most even though Asian dishes sell more. Its prices are higher.',2],
-['Lunch peaks from noon to 2, dinner from 5 to 7. Between 3 and 4 is the quiet time for prep.',1],
-['Monday is the busiest day and Wednesday the slowest. Wednesday is the day to test a deal.',2],
-['The biggest 5% of orders lean Italian: 29.4% of their dishes, against 23.4% in other orders.',1],
-['Steak Torta with Chips & Salsa turns up 1.47 times as often as chance would give. The other pairs are weaker, so I’d only test this one as a combo.',3],
-['No real growth. February looks worse in total only because it’s short. Per day, it was the best month.',2]];
-let db,qs=[],cur=0;
-const rows=t=>t.trim().split(/\r?\n/).slice(1).map(l=>l.split(',').map(v=>v===''?null:v));
-function show(i){cur=i;$('h').textContent=qs[i].title;$('say').textContent=SAY[i][0];$('sql').value=qs[i].sql;list();run(SAY[i][1])}
-function list(){$('qs').innerHTML='';qs.forEach((q,i)=>{const b=document.createElement('button');b.textContent=q.title;b.id='q'+i;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{show(i);$('q'+i).focus()};$('qs').append(b)})}
-function run(bar=-1){
-  $('msg').textContent='';$('out').textContent='';let r;
-  try{r=db.exec($('sql').value).pop()}catch(e){$('msg').textContent='SQL error: '+e.message;return}
-  if(!r){$('msg').textContent='That ran, but it returned no rows.';return}
-  const all=r.values,vals=all.slice(0,200),max=bar>=0?Math.max(...vals.map(v=>+v[bar])):0,t=document.createElement('table'),num=r.columns.map((_,c)=>vals.every(v=>v[c]===null||typeof v[c]==='number'));
-  const cell=(tr,tag,x,cl)=>{const d=document.createElement(tag);d.textContent=x;if(cl)d.className=cl;tr.append(d);return d};
-  const h=t.createTHead().insertRow();r.columns.forEach((c,i)=>cell(h,'th',c.replace(/_/g,' '),num[i]?'n':''));if(max)cell(h,'th','');
-  const b=t.createTBody();vals.forEach(v=>{const tr=b.insertRow();v.forEach((x,i)=>cell(tr,'td',x===null?'none':typeof x==='number'?x.toLocaleString('en-US',{maximumFractionDigits:2}):x,num[i]?'n':''));if(max){const i=document.createElement('i');i.style.width=v[bar]/max*100+'%';cell(tr,'td','','b').append(i)}});
-  $('out').append(t);if(all.length>200)$('msg').textContent=`Showing the first 200 of ${all.length.toLocaleString('en-US')} rows.`;
-}
-$('run').onclick=()=>run($('sql').value===qs[cur].sql?SAY[cur][1]:-1);$('undo').onclick=()=>show(cur);
-$('sql').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('run').click()};
-const get=f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.text()});
-Promise.all([initSqlJs(),get('data/menu_items.csv'),get('data/order_details.csv'),get('queries.json')]).then(([S,m,o,q])=>{
-  const{schema,questions}=JSON.parse(q);qs=questions;db=new S.Database();db.run(schema);
-  db.run('BEGIN');for(const[n,t]of[['menu_items',m],['order_details',o]]){const d=rows(t),s=db.prepare(`INSERT INTO ${n} VALUES (${d[0].map(()=>'?')})`);d.forEach(r=>s.run(r));s.free()}db.run('COMMIT');
-  show(2);
-  $('how').onclick=()=>import('./tour.js').then(({tour})=>{show(2);tour([
-{at:'#qs',h:'Start with a question',p:'Each one is something a café owner would ask. Pick any of the ten and its SQL opens on the page.'},
-{at:'#sql',h:'Read the SQL',p:'SQL is how you ask a database for something. SELECT picks columns, FROM and JOIN pick tables, GROUP BY makes one row per dish, and ORDER BY sorts.'},
-{at:'#out',h:'Read the answer',p:'This is the real result, worked out in your browser just now. The bars show the column that matters most.'},
-{at:'#sql',h:'Change it',p:'Try your own query. This one lists the five most expensive dishes.',go:()=>{$('sql').value='SELECT item_name, category, price\nFROM menu_items\nORDER BY price DESC\nLIMIT 5;';run(2)},label:'Write and run it'},
-{at:'.a',h:'You can’t break it',p:'Your changes only live on this page. “Put my query back” brings back the original. A mistake shows an error message that tells you what went wrong.',go:()=>show(cur),label:'Put my query back'}],$('how'))});
-}).catch(e=>{$('h').textContent='The data didn’t load';$('say').textContent='Open this page from a web server, not as a file.'});
-}
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Café orders in SQL</title>
+    <meta
+      name="description"
+      content="Ten questions about a café’s orders, answered in SQL you can edit and run in the browser."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="w">
+      <h1>Hamburgers sell the most. Korean Beef Bowls earn the most.</h1>
+      <p>
+        Three months of orders at the Taste of the World Café: 5,370 orders and $159,218 in sales.
+        Pick a question, read the SQL, change it and run it.
+      </p>
+      <p><button id="how">Show me how</button></p>
+      <div class="g">
+        <div id="qs" role="group" aria-label="Questions"></div>
+        <div class="t">
+          <h2 id="h">Loading the orders…</h2>
+          <p id="say" class="so"></p>
+          <label for="sql" class="so" id="lab">SQL</label
+          ><textarea id="sql" spellcheck="false" autocapitalize="off"></textarea>
+          <div class="a">
+            <button class="go" id="run">Run it</button><button id="undo">Put my query back</button>
+          </div>
+          <div id="msg" role="alert"></div>
+          <div class="sc" id="out"></div>
+        </div>
+      </div>
+      <p style="margin-top: 28px; color: var(--soft)">
+        The café is fictional. The tables are Maven Analytics’ Restaurant Orders practice data:
+        12,234 order lines and 32 dishes, January to March 2023. 137 lines (1.1%) have no dish
+        recorded, so sales totals leave them out.
+      </p>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
