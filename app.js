@@ -136,6 +136,12 @@ $('questions').onclick = (e) => {
   document.querySelector(`[data-i="${i}"]`).focus({ preventScroll: true });
   if (innerWidth <= 900) document.querySelector('.check').scrollIntoView();
 };
+for (const button of document.querySelectorAll('[data-sql]')) {
+  button.onclick = () => {
+    $('sql').value = button.dataset.sql;
+    run();
+  };
+}
 $('run').onclick = run;
 $('undo').onclick = () => open(current);
 $('sql').onkeydown = (e) => {

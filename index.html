@@ -16,6 +16,13 @@
           SQL. What should you change?
         </p>
         <ol id="questions"></ol>
+
+        <h2>What’s in the tables</h2>
+        <p><b>menu_items</b> has one row per dish: menu_item_id, item_name, category, price.</p>
+        <p>
+          <b>order_details</b> has one row per dish someone ordered: order_details_id, order_id, order_date, order_time,
+          item_id. The item_id matches a menu_item_id.
+        </p>
       </nav>
 
       <main class="check">
@@ -33,6 +40,13 @@
 
         <label for="sql">The SQL. Change anything you want, then run it.</label>
         <textarea id="sql" spellcheck="false" autocapitalize="off"></textarea>
+        <p class="try">
+          New to SQL? Start with something short:
+          <button data-sql="SELECT * FROM menu_items;">see the whole menu</button>,
+          <button data-sql="SELECT item_name, price&#10;FROM menu_items&#10;WHERE category = 'Italian'&#10;ORDER BY price DESC;">only Italian dishes</button>
+          or
+          <button data-sql="SELECT order_id, COUNT(*) AS dishes&#10;FROM order_details&#10;GROUP BY order_id&#10;ORDER BY dishes DESC&#10;LIMIT 10;">the biggest orders</button>.
+        </p>
         <div class="buttons">
           <button class="run" id="run">Run</button>
           <button id="undo">Undo my changes</button>
