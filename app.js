@@ -20,7 +20,10 @@ let current = 0;
 
 function showQuestions() {
   $('questions').innerHTML = questions
-    .map((q, i) => `<li><button data-i="${i}" ${i === current ? 'aria-current="true"' : ''}><span>${i + 1}</span>${q.title}</button></li>`)
+    .map(
+      (q, i) =>
+        `<li><button data-i="${i}" ${i === current ? 'aria-current="true"' : ''}><span>${i + 1}</span>${q.title}</button></li>`,
+    )
     .join('');
 }
 
@@ -59,6 +62,8 @@ function run() {
   if (answer.values.length > 200) $('error').textContent = 'These are the first 200 rows.';
 }
 
+const MONEY = ['price', 'revenue', 'avg_order', 'revenue_per_day'];
+
 function makeTable(columns, rows) {
   const isNumber = columns.map((_, c) => rows.every((r) => r[c] === null || typeof r[c] === 'number'));
   const table = document.createElement('table');
@@ -66,6 +71,8 @@ function makeTable(columns, rows) {
   const addCell = (row, tag, value, c) => {
     const cell = document.createElement(tag);
     if (value === null) cell.textContent = 'none';
+    else if (MONEY.includes(columns[c]) && tag === 'td')
+      cell.textContent = '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2 });
     else if (typeof value === 'number') cell.textContent = value.toLocaleString('en-US', { maximumFractionDigits: 2 });
     else cell.textContent = value;
     if (isNumber[c]) cell.className = 'amount';
