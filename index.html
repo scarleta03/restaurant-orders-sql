@@ -2,46 +2,54 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Café orders in SQL</title>
-    <meta
-      name="description"
-      content="Ten questions about a café’s orders, answered in SQL you can edit and run in the browser."
-    />
+    <title>Ten questions about a café’s orders</title>
+    <meta name="description" content="Three months of café orders, ten questions, and SQL you can edit and run." />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="w">
-      <h1>Hamburgers sell the most. Korean Beef Bowls earn the most.</h1>
-      <p>
-        Three months of orders at the Taste of the World Café: 5,370 orders and $159,218 in sales.
-        Pick a question, read the SQL, change it and run it.
-      </p>
-      <p><button id="how">Show me how</button></p>
-      <div class="g">
-        <div id="qs" role="group" aria-label="Questions"></div>
-        <div class="t">
-          <h2 id="h">Loading the orders…</h2>
-          <p id="say" class="so"></p>
-          <label for="sql" class="so" id="lab">SQL</label
-          ><textarea id="sql" spellcheck="false" autocapitalize="off"></textarea>
-          <div class="a">
-            <button class="go" id="run">Run it</button><button id="undo">Put my query back</button>
-          </div>
-          <div id="msg" role="alert"></div>
-          <div class="sc" id="out"></div>
+    <div class="table">
+      <nav class="menu">
+        <h1>Ten questions about a café’s orders</h1>
+        <p>
+          Pretend you own the Taste of the World Café. You have every order from January to March 2023 and you know some
+          SQL. What should you change?
+        </p>
+        <ol id="questions"></ol>
+      </nav>
+
+      <main class="check">
+        <div class="head">
+          <strong>Guest Check</strong>
+          <span class="number" id="number"></span>
         </div>
-      </div>
-      <p style="margin-top: 28px; color: var(--soft)">
-        The café is fictional. The tables are Maven Analytics’ Restaurant Orders practice data:
-        12,234 order lines and 32 dishes, January to March 2023. 137 lines (1.1%) have no dish
-        recorded, so sales totals leave them out.
-      </p>
+        <dl>
+          <div><dt>Table</dt><dd id="tables"></dd></div>
+          <div><dt>Server</dt><dd>SQLite</dd></div>
+          <div><dt>Rows</dt><dd id="count"></dd></div>
+        </dl>
+        <h2 id="title">Getting the orders…</h2>
+        <p class="answer" id="answer"></p>
+
+        <label for="sql">The SQL. Change anything you want, then run it.</label>
+        <textarea id="sql" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="buttons">
+          <button class="run" id="run">Run</button>
+          <button id="undo">Undo my changes</button>
+        </div>
+
+        <p class="error" id="error" role="alert"></p>
+        <div class="scroll" id="result"></div>
+        <p class="thanks">Thank You</p>
+      </main>
     </div>
+
+    <footer>
+      The café isn’t real. The orders are a practice set from Maven Analytics, with 12,234 order lines and 32 dishes. 137
+      lines don’t say which dish was ordered, so they’re left out of the sales totals.
+      <a href="https://github.com/scarleta03/restaurant-orders-sql">Code on GitHub</a>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
     <script src="app.js"></script>
   </body>
