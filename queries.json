@@ -2,32 +2,32 @@
  "schema": "CREATE TABLE menu_items (\n  menu_item_id INTEGER PRIMARY KEY,\n  item_name    TEXT NOT NULL,\n  category     TEXT NOT NULL,\n  price        REAL NOT NULL\n);\n\nCREATE TABLE order_details (\n  order_details_id INTEGER PRIMARY KEY,\n  order_id         INTEGER NOT NULL,\n  order_date       TEXT NOT NULL,\n  order_time       TEXT NOT NULL,\n  item_id          INTEGER REFERENCES menu_items(menu_item_id)  -- NULL when the till lost the item\n);\n\nCREATE INDEX idx_orders_item  ON order_details(item_id);\nCREATE INDEX idx_orders_order ON order_details(order_id);\n",
  "questions": [
   {
-   "title": "How much did the cafe sell?",
-   "sql": "SELECT COUNT(DISTINCT o.order_id)                               AS orders,\n       COUNT(m.menu_item_id)                                    AS items_sold,\n       ROUND(SUM(m.price), 2)                                   AS revenue,\n       ROUND(SUM(m.price) / COUNT(DISTINCT CASE WHEN m.menu_item_id IS NOT NULL THEN o.order_id END), 2) AS avg_order\nFROM order_details o\nLEFT JOIN menu_items m ON m.menu_item_id = o.item_id;"
+   "title": "How much did the caf\u00e9 sell?",
+   "sql": "SELECT COUNT(DISTINCT o.order_id) AS orders,\n       COUNT(m.menu_item_id) AS items_sold,\n       ROUND(SUM(m.price), 2) AS revenue,\n       ROUND(SUM(m.price) / COUNT(DISTINCT CASE WHEN m.menu_item_id IS NOT NULL THEN o.order_id END), 2) AS avg_order\nFROM order_details o\nLEFT JOIN menu_items m ON m.menu_item_id = o.item_id;"
   },
   {
    "title": "Is any data missing?",
-   "sql": "SELECT COUNT(*)                                                 AS rows_total,\n       SUM(item_id IS NULL)                                     AS rows_without_item,\n       ROUND(100.0 * SUM(item_id IS NULL) / COUNT(*), 1)        AS pct_missing\nFROM order_details;"
+   "sql": "SELECT COUNT(*) AS rows_total,\n       SUM(item_id IS NULL) AS rows_without_item,\n       ROUND(100.0 * SUM(item_id IS NULL) / COUNT(*), 1) AS pct_missing\nFROM order_details;"
   },
   {
    "title": "Which dishes sell the most, and which earn the most?",
-   "sql": "WITH sales AS (\n  SELECT m.item_name, m.category, COUNT(*) AS sold, SUM(m.price) AS revenue\n  FROM order_details o\n  JOIN menu_items m ON m.menu_item_id = o.item_id\n  GROUP BY m.menu_item_id\n)\nSELECT item_name, category, sold,\n       ROUND(revenue, 2)                                        AS revenue,\n       RANK() OVER (ORDER BY sold DESC)                         AS sold_rank,\n       RANK() OVER (ORDER BY revenue DESC)                      AS revenue_rank\nFROM sales\nORDER BY revenue_rank\nLIMIT 10;"
+   "sql": "WITH sales AS (\n  SELECT m.item_name, m.category, COUNT(*) AS sold, SUM(m.price) AS revenue\n  FROM order_details o\n  JOIN menu_items m ON m.menu_item_id = o.item_id\n  GROUP BY m.menu_item_id\n)\nSELECT item_name, category, sold,\n       ROUND(revenue, 2) AS revenue,\n       RANK() OVER (ORDER BY sold DESC) AS sold_rank,\n       RANK() OVER (ORDER BY revenue DESC) AS revenue_rank\nFROM sales\nORDER BY revenue_rank\nLIMIT 10;"
   },
   {
    "title": "Which dishes could come off the menu?",
-   "sql": "WITH sales AS (\n  SELECT m.item_name, m.category, m.price, COUNT(o.order_details_id) AS sold\n  FROM menu_items m\n  LEFT JOIN order_details o ON o.item_id = m.menu_item_id\n  GROUP BY m.menu_item_id\n)\nSELECT item_name, category, price, sold,\n       ROUND(price * sold, 2)                                   AS revenue\nFROM sales\nORDER BY revenue\nLIMIT 6;"
+   "sql": "WITH sales AS (\n  SELECT m.item_name, m.category, m.price, COUNT(o.order_details_id) AS sold\n  FROM menu_items m\n  LEFT JOIN order_details o ON o.item_id = m.menu_item_id\n  GROUP BY m.menu_item_id\n)\nSELECT item_name, category, price, sold,\n       ROUND(price * sold, 2) AS revenue\nFROM sales\nORDER BY revenue\nLIMIT 6;"
   },
   {
    "title": "Which cuisine brings in the most money?",
-   "sql": "SELECT m.category,\n       COUNT(*)                                                 AS items_sold,\n       ROUND(SUM(m.price), 2)                                   AS revenue,\n       ROUND(100.0 * SUM(m.price) / SUM(SUM(m.price)) OVER (), 1) AS pct_of_revenue\nFROM order_details o\nJOIN menu_items m ON m.menu_item_id = o.item_id\nGROUP BY m.category\nORDER BY revenue DESC;"
+   "sql": "SELECT m.category,\n       COUNT(*) AS items_sold,\n       ROUND(SUM(m.price), 2) AS revenue,\n       ROUND(100.0 * SUM(m.price) / SUM(SUM(m.price)) OVER (), 1) AS pct_of_revenue\nFROM order_details o\nJOIN menu_items m ON m.menu_item_id = o.item_id\nGROUP BY m.category\nORDER BY revenue DESC;"
   },
   {
    "title": "When is the kitchen busiest?",
-   "sql": "SELECT CAST(strftime('%H', order_time) AS INTEGER)              AS hour,\n       COUNT(DISTINCT order_id)                                 AS orders\nFROM order_details\nGROUP BY hour\nORDER BY hour;"
+   "sql": "SELECT CAST(strftime('%H', order_time) AS INTEGER) AS hour,\n       COUNT(DISTINCT order_id) AS orders\nFROM order_details\nGROUP BY hour\nORDER BY hour;"
   },
   {
    "title": "Which weekday is busiest, per day open?",
-   "sql": "WITH days AS (\n  SELECT order_date, COUNT(DISTINCT order_id) AS orders\n  FROM order_details\n  GROUP BY order_date\n)\nSELECT CASE strftime('%w', order_date)\n         WHEN '0' THEN 'Sunday'   WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday'\n         WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday'\n         ELSE 'Saturday' END                                    AS weekday,\n       COUNT(*)                                                 AS days_open,\n       ROUND(AVG(orders), 1)                                    AS avg_orders_per_day\nFROM days\nGROUP BY strftime('%w', order_date)\nORDER BY avg_orders_per_day DESC;"
+   "sql": "WITH days AS (\n  SELECT order_date, COUNT(DISTINCT order_id) AS orders\n  FROM order_details\n  GROUP BY order_date\n)\nSELECT CASE strftime('%w', order_date)\n         WHEN '0' THEN 'Sunday'   WHEN '1' THEN 'Monday' WHEN '2' THEN 'Tuesday'\n         WHEN '3' THEN 'Wednesday' WHEN '4' THEN 'Thursday' WHEN '5' THEN 'Friday'\n         ELSE 'Saturday' END AS weekday,\n       COUNT(*) AS days_open,\n       ROUND(AVG(orders), 1) AS avg_orders_per_day\nFROM days\nGROUP BY strftime('%w', order_date)\nORDER BY avg_orders_per_day DESC;"
   },
   {
    "title": "What do the biggest spenders order?",
@@ -35,11 +35,11 @@
   },
   {
    "title": "Which dishes get ordered together more than chance?",
-   "sql": "WITH baskets AS (\n  SELECT DISTINCT order_id, item_id FROM order_details WHERE item_id IS NOT NULL\n), n AS (\n  SELECT COUNT(DISTINCT order_id) * 1.0 AS orders FROM baskets\n), item AS (\n  SELECT item_id, COUNT(*) AS c FROM baskets GROUP BY item_id\n), pairs AS (\n  SELECT a.item_id AS a, b.item_id AS b, COUNT(*) AS together\n  FROM baskets a JOIN baskets b ON b.order_id = a.order_id AND b.item_id > a.item_id\n  GROUP BY a.item_id, b.item_id\n)\nSELECT ma.item_name AS dish_1, mb.item_name AS dish_2, p.together,\n       ROUND(p.together * n.orders / (ia.c * ib.c), 2)          AS lift\nFROM pairs p\nJOIN n\nJOIN item ia ON ia.item_id = p.a\nJOIN item ib ON ib.item_id = p.b\nJOIN menu_items ma ON ma.menu_item_id = p.a\nJOIN menu_items mb ON mb.menu_item_id = p.b\nWHERE p.together >= 50                -- skip rare pairs, their lift is mostly noise\nORDER BY lift DESC\nLIMIT 8;"
+   "sql": "WITH baskets AS (\n  SELECT DISTINCT order_id, item_id FROM order_details WHERE item_id IS NOT NULL\n), n AS (\n  SELECT COUNT(DISTINCT order_id) * 1.0 AS orders FROM baskets\n), item AS (\n  SELECT item_id, COUNT(*) AS c FROM baskets GROUP BY item_id\n), pairs AS (\n  SELECT a.item_id AS a, b.item_id AS b, COUNT(*) AS together\n  FROM baskets a JOIN baskets b ON b.order_id = a.order_id AND b.item_id > a.item_id\n  GROUP BY a.item_id, b.item_id\n)\nSELECT ma.item_name AS dish_1, mb.item_name AS dish_2, p.together,\n       ROUND(p.together * n.orders / (ia.c * ib.c), 2) AS lift\nFROM pairs p\nJOIN n\nJOIN item ia ON ia.item_id = p.a\nJOIN item ib ON ib.item_id = p.b\nJOIN menu_items ma ON ma.menu_item_id = p.a\nJOIN menu_items mb ON mb.menu_item_id = p.b\nWHERE p.together >= 50 -- skip rare pairs, their lift is mostly noise\nORDER BY lift DESC\nLIMIT 8;"
   },
   {
    "title": "Did sales grow month to month?",
-   "sql": "WITH months AS (\n  SELECT strftime('%Y-%m', o.order_date) AS month,\n         SUM(m.price) AS revenue, COUNT(DISTINCT o.order_date) AS days\n  FROM order_details o JOIN menu_items m ON m.menu_item_id = o.item_id\n  GROUP BY month\n)\nSELECT month, ROUND(revenue, 2)                                 AS revenue,\n       ROUND(revenue / days, 2)                                 AS revenue_per_day,\n       ROUND(100.0 * (revenue / days / LAG(revenue / days) OVER (ORDER BY month) - 1), 1) AS pct_change_per_day\nFROM months\nORDER BY month;"
+   "sql": "WITH months AS (\n  SELECT strftime('%Y-%m', o.order_date) AS month,\n         SUM(m.price) AS revenue, COUNT(DISTINCT o.order_date) AS days\n  FROM order_details o JOIN menu_items m ON m.menu_item_id = o.item_id\n  GROUP BY month\n)\nSELECT month, ROUND(revenue, 2) AS revenue,\n       ROUND(revenue / days, 2) AS revenue_per_day,\n       ROUND(100.0 * (revenue / days / LAG(revenue / days) OVER (ORDER BY month) - 1), 1) AS pct_change_per_day\nFROM months\nORDER BY month;"
   }
  ]
 }
